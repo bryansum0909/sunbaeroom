@@ -27,21 +27,56 @@ Buka http://localhost:3000
 1. Buat project di [supabase.com](https://supabase.com).
 2. **SQL Editor** → paste isi [`supabase/schema.sql`](supabase/schema.sql) → **Run**.
    Ini membuat tabel `listings`, RLS, storage bucket foto, dan data contoh.
-3. **Project Settings → API** → salin `Project URL` & `anon public key` ke `.env.local`.
+3. **SQL Editor** → paste isi [`supabase/admin.sql`](supabase/admin.sql) → **Run**.
+   Ini menambah tabel `admins`, fungsi `is_admin()`, dan RLS admin.
+4. **Project Settings → API** → salin `Project URL` & `anon public key` ke `.env.local`.
+
+## Admin (super admin)
+
+Login admin di **`/admin/login`** untuk kelola semua listing (buat, edit, approve, hapus).
+
+**Buat akun admin (sekali saja):**
+1. Dashboard → **Authentication → Users → Add user** (email + password, centang *Auto Confirm*).
+2. Salin **User UID**-nya.
+3. SQL Editor → jalankan (ganti UID & email):
+   ```sql
+   insert into public.admins (user_id, email)
+   values ('PASTE-UID-DISINI', 'admin@sunbaeroom.com');
+   ```
+4. Login di `/admin/login`.
+
+Owner mendaftarkan properti lewat **`/submit`** (publik, tanpa login) → masuk status
+`pending` → admin review/approve di dashboard.
+
+> Catatan: upload foto di `/submit` memakai bucket publik (anon boleh upload). Untuk
+> tahap lanjut, batasi ukuran/tipe file & rate-limit di Supabase agar tidak disalahgunakan.
 
 ## Struktur project
 
 ```
-supabase/schema.sql        Skema + RLS + data contoh (jalankan di Supabase)
-src/app/                   Routing App Router
-  page.tsx                 Halaman listing (grid)  ← sudah ada
-  layout.tsx               Navbar + Footer global
-src/components/            ListingCard, Navbar, Footer
+supabase/
+  schema.sql               Skema listings + RLS + storage + data contoh
+  admin.sql                Tabel admins + is_admin() + RLS admin
+src/app/
+  layout.tsx               Root (html/body)
+  (site)/                  Area publik (Navbar + Footer)
+    page.tsx               Halaman listing (grid)
+    listing/[slug]/        Detail listing + tombol WhatsApp
+    submit/                Form daftar properti (owner, publik)
+  admin/
+    login/                 Halaman login admin
+    (protected)/           Guarded: dashboard, new, [id]/edit
+src/components/            ListingCard, Gallery, BookingWhatsApp,
+                           ListingForm, PhotoUpload, AdminListingsTable, dll.
 src/lib/
   types.ts                 Tipe `Listing`
-  listings.ts              Akses data (Supabase + fallback data contoh)
-  supabase/                Client browser & server
-  format.ts                Format Rupiah dsb.
+  listings.ts              Data publik (Supabase + fallback contoh)
+  admin.ts                 Data admin (semua status)
+  auth.ts                  Cek sesi & is_admin
+  whatsapp.ts              Generator pesan & link wa.me
+  supabase/                Client browser, server, middleware
+  format.ts, constants.ts  Helper & konstanta
+src/middleware.ts          Refresh sesi + proteksi /admin
 ```
 
 ## Status MVP
@@ -50,8 +85,9 @@ src/lib/
 - [x] Halaman listing (grid)
 - [x] Halaman detail listing (galeri, peta, fasilitas)
 - [x] Generator pesan WhatsApp (nama, ID, tanggal, link listing) + tombol booking
+- [x] Halaman submit listing untuk owner (upload foto → status pending)
+- [x] Login super admin + dashboard CRUD (approve/reject/edit/hapus)
 - [ ] Pencarian + filter (kecamatan, harga, tipe)
-- [ ] Halaman submit listing untuk owner
 
 ## Prinsip
 
