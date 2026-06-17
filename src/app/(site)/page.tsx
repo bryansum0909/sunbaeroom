@@ -9,12 +9,12 @@ export default async function HomePage() {
       {/* Hero */}
       <section className="py-8 sm:py-12">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-          Penginapan &amp; homestay budget di{" "}
+          Penginapan, apartment &amp; homestay budget di{" "}
           <span className="text-brand-600">Manado</span>
         </h1>
         <p className="mt-3 max-w-xl text-slate-600">
-          Homestay, villa, dan guesthouse lokal yang jarang ada di OTA besar.
-          Pilih, lalu booking langsung dibantu lewat WhatsApp.
+          Kost, Homestay, Apartment, villa, dan guesthouse lokal di Sulawesi
+          Utara. Pilih, lalu booking langsung dibantu lewat WhatsApp.
         </p>
       </section>
 
