@@ -29,7 +29,9 @@ Buka http://localhost:3000
    Ini membuat tabel `listings`, RLS, storage bucket foto, dan data contoh.
 3. **SQL Editor** → paste isi [`supabase/admin.sql`](supabase/admin.sql) → **Run**.
    Ini menambah tabel `admins`, fungsi `is_admin()`, dan RLS admin.
-4. **Project Settings → API** → salin `Project URL` & `anon public key` ke `.env.local`.
+4. **SQL Editor** → paste isi [`supabase/security.sql`](supabase/security.sql) → **Run**.
+   Hardening: menyembunyikan kontak owner (`owner_whatsapp`) dari role publik (anon).
+5. **Project Settings → API** → salin `Project URL` & `anon public key` ke `.env.local`.
 
 ## Admin (super admin)
 
@@ -57,6 +59,7 @@ Owner mendaftarkan properti lewat **`/submit`** (publik, tanpa login) → masuk 
 supabase/
   schema.sql               Skema listings + RLS + storage + data contoh
   admin.sql                Tabel admins + is_admin() + RLS admin
+  security.sql             Hardening: sembunyikan kontak owner dari anon
 src/app/
   layout.tsx               Root (html/body)
   (site)/                  Area publik (Navbar + Footer)
@@ -87,7 +90,9 @@ src/middleware.ts          Refresh sesi + proteksi /admin
 - [x] Generator pesan WhatsApp (nama, ID, tanggal, link listing) + tombol booking
 - [x] Halaman submit listing untuk owner (upload foto → status pending)
 - [x] Login super admin + dashboard CRUD (approve/reject/edit/hapus)
-- [ ] Pencarian + filter (kecamatan, harga, tipe)
+- [x] Pencarian + filter (kecamatan, harga, tipe) via URL params
+
+**🎉 Semua fitur MVP selesai.**
 
 ## Prinsip
 

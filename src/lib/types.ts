@@ -28,6 +28,15 @@ export type Listing = {
   updated_at: string;
 };
 
+// Filter pencarian listing (dipakai di halaman beranda via URL search params).
+export type ListingFilters = {
+  q?: string; // pencarian nama
+  kecamatan?: string;
+  type?: string;
+  minPrice?: number;
+  maxPrice?: number;
+};
+
 // Label tipe properti untuk badge UI (Bahasa Indonesia).
 export const LISTING_TYPE_LABEL: Record<ListingType, string> = {
   homestay: "Homestay",
