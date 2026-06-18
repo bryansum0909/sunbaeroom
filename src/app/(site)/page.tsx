@@ -1,6 +1,6 @@
-import { Suspense } from "react";
 import Link from "next/link";
 import ListingCard from "@/components/ListingCard";
+import PromoFeatured from "@/components/PromoFeatured";
 import SearchFilters from "@/components/SearchFilters";
 import { getListings } from "@/lib/listings";
 import { hasActiveFilters, parseFilters } from "@/lib/filters";
@@ -15,27 +15,34 @@ export default async function HomePage({ searchParams }: Props) {
   const listings = await getListings(filters);
   const active = hasActiveFilters(filters);
 
+  // Promo: listing featured pertama, hanya tampil saat tidak sedang memfilter.
+  const promo = !active ? (listings.find((l) => l.featured) ?? null) : null;
+  const gridListings = promo
+    ? listings.filter((l) => l.id !== promo.id)
+    : listings;
+
   return (
-    <div className="mx-auto max-w-6xl px-4">
-      {/* Hero */}
-      <section className="py-8 sm:py-12">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+    <div className="mx-auto max-w-6xl px-4 py-6 sm:py-8">
+      {/* 1. Sorotan Promo (paling atas) */}
+      {promo && <PromoFeatured listing={promo} />}
+
+      {/* 2. Judul + pencarian (di tengah) */}
+      <section className={promo ? "py-8 sm:py-10" : "pb-8"}>
+        <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
           Penginapan, apartment &amp; homestay budget di{" "}
           <span className="text-brand-600">Manado</span>
         </h1>
-        <p className="mt-3 max-w-xl text-slate-600">
+        <p className="mt-2 max-w-xl text-slate-600">
           Kost, Homestay, Apartment, villa, dan guesthouse lokal di Sulawesi
           Utara. Pilih, lalu booking langsung dibantu lewat WhatsApp.
         </p>
 
-        <div className="mt-6">
-          <Suspense fallback={null}>
-            <SearchFilters />
-          </Suspense>
+        <div className="mt-5">
+          <SearchFilters />
         </div>
       </section>
 
-      {/* Daftar listing */}
+      {/* 3. Daftar listing */}
       <section className="pb-8">
         <div className="mb-4 flex items-baseline justify-between">
           <h2 className="text-lg font-semibold text-slate-900">
@@ -61,7 +68,7 @@ export default async function HomePage({ searchParams }: Props) {
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {listings.map((listing) => (
+            {gridListings.map((listing) => (
               <ListingCard key={listing.id} listing={listing} />
             ))}
           </div>
